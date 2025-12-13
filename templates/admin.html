@@ -1,0 +1,183 @@
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                            <title>QUANTRO Admin Panel (Vishwa Guru Console)</title>
+                            <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+                            <style>
+                                :root {
+                                    /* Variables set kar rahe hain, jise Flask se dynamic kiya jaega */
+                                    --primary-color: {{ app_settings.primary_color }}; /* Dynamic value from Python */
+                                    --background-light: #f4f7f6;
+                                    --card-bg: #ffffff;
+                                    --text-dark: #333;
+                                    --curve-radius: 18px; /* No Sharp Edge */
+                                }
+                                body {
+                                    font-family: 'Poppins', sans-serif;
+                                    background-color: var(--background-light);
+                                    padding: 30px 20px;
+                                    margin: 0;
+                                }
+                                .container {
+                                    max-width: 650px; /* Mobile width se thoda zyada */
+                                    margin: 0 auto;
+                                    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+                                    border-radius: var(--curve-radius);
+                                    overflow: hidden;
+                                }
+                                .header {
+                                    background: linear-gradient(135deg, var(--primary-color), #4CAF50); /* Gradient Header */
+                                    color: white;
+                                    padding: 25px 30px;
+                                    text-align: center;
+                                    font-size: 1.4rem;
+                                    font-weight: 600;
+                                    margin-bottom: 20px;
+                                }
+                                .content {
+                                    padding: 20px 30px 40px 30px;
+                                    background-color: var(--card-bg);
+                                }
+                                h3 {
+                                    color: var(--text-dark);
+                                    font-weight: 600;
+                                    margin-top: 0;
+                                    border-bottom: 1px solid #eee;
+                                    padding-bottom: 10px;
+                                    margin-bottom: 20px;
+                                }
+                                .settings-card {
+                                    background-color: #f9f9f9;
+                                    padding: 20px;
+                                    border-radius: var(--curve-radius);
+                                    margin-bottom: 25px;
+                                    border: 1px solid #eee;
+                                }
+                                label {
+                                    display: block;
+                                    font-weight: 500;
+                                    margin-bottom: 6px;
+                                    color: #555;
+                                    font-size: 0.95rem;
+                                }
+                                input[type="text"], textarea {
+                                    width: 100%;
+                                    padding: 10px;
+                                    border: 1px solid #ddd;
+                                    border-radius: 10px; /* Curved Edges */
+                                    box-sizing: border-box;
+                                    margin-top: 5px;
+                                    font-family: 'Poppins', sans-serif;
+                                }
+                                input[type="color"] {
+                                    height: 40px;
+                                    width: 80px;
+                                    border-radius: 8px;
+                                    padding: 2px;
+                                    border: none;
+                                    cursor: pointer;
+                                    vertical-align: middle;
+                                }
+
+                                /* Toggle Switch (for Ads) - Sleek Look */
+                                .switch {
+                                  position: relative;
+                                  display: inline-block;
+                                  width: 50px;
+                                  height: 25px;
+                                }
+                                .switch input {opacity: 0; width: 0; height: 0;}
+                                .slider {
+                                  position: absolute;
+                                  cursor: pointer;
+                                  top: 0;
+                                  left: 0;
+                                  right: 0;
+                                  bottom: 0;
+                                  background-color: #ccc;
+                                  transition: .4s;
+                                  border-radius: 25px;
+                                }
+                                .slider:before {
+                                  position: absolute;
+                                  content: "";
+                                  height: 18px;
+                                  width: 18px;
+                                  left: 4px;
+                                  bottom: 4px;
+                                  background-color: white;
+                                  transition: .4s;
+                                  border-radius: 50%;
+                                }
+                                input:checked + .slider {
+                                  background-color: var(--primary-color);
+                                }
+                                input:checked + .slider:before {
+                                  transform: translateX(25px);
+                                }
+
+                                .save-button {
+                                    width: 100%;
+                                    background-color: var(--primary-color);
+                                    color: white;
+                                    padding: 14px 0;
+                                    border: none;
+                                    border-radius: 12px; /* Curved Button */
+                                    cursor: pointer;
+                                    font-size: 1rem;
+                                    font-weight: 600;
+                                    margin-top: 30px;
+                                    transition: opacity 0.3s;
+                                }
+                                .save-button:hover {
+                                    opacity: 0.9;
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="container">
+                                <div class="header">QUANTRO: Vishwa Guru Admin Console</div>
+                                <div class="content">
+                                    <form method="POST">
+
+                                        <div class="settings-card">
+                                            <h3>🎨 App UI Customization</h3>
+                                            <div>
+                                                <label for="primary_color">App Primary Color (Theme)</label>
+                                                <input type="color" id="primary_color" name="primary_color" value="{{ app_settings.primary_color }}">
+                                            </div>
+                                            <div style="margin-top: 20px;">
+                                                <label for="chat_background">Chat Background Image/Pattern URL</label>
+                                                <input type="text" id="chat_background" name="chat_background" placeholder="Enter subtle background image URL" value="{{ app_settings.chat_background_image }}">
+                                            </div>
+                                        </div>
+
+                                        <div class="settings-card">
+                                            <h3>💰 Monetization & Ads Management</h3>
+                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                                <label for="ads_enabled" style="margin-bottom: 0;">Enable Ads in App?</label>
+                                                <label class="switch">
+                                                    <input type="checkbox" id="ads_enabled" name="ads_enabled" {% if app_settings.ads_enabled %}checked{% endif %}>
+                                                    <span class="slider"></span>
+                                                </label>
+                                            </div>
+
+                                            <label for="ad_code" style="margin-top: 15px;">Ad Network HTML/JS Code (AdMob/Adsense)</label>
+                                            <textarea id="ad_code" name="ad_code" rows="4" placeholder="Paste your Ad Network script or code here."></textarea>
+                                        </div>
+
+                                        <div class="settings-card">
+                                            <h3>📢 App-Wide Notifications</h3>
+                                            <label for="notification_text">Send New Announcement to All Users</label>
+                                            <textarea id="notification_text" name="notification_text" rows="2" placeholder="Example: New AI Strategy Live!"></textarea>
+                                        </div>
+
+                                        <button type="submit" class="save-button">Save & Deploy Changes (Vishva Guru Configuration)</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </body>
+                        </html>
+                        
