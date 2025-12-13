@@ -77,5 +77,5 @@ if __name__ == '__main__':
 
     # Flask ko Replit mein run karna (Zaroori hosts/ports)
     print(f"QUANTRO Server started. Theme: {app_settings['primary_color']}")
-    app.run(host='0.0.0.0', port=8080)
+    app.run(host='0.0.0.0', port=5000)
     
