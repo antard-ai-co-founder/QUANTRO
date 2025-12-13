@@ -1,183 +1,280 @@
-                        <!DOCTYPE html>
-                        <html lang="en">
-                        <head>
-                            <meta charset="UTF-8">
-                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                            <title>QUANTRO Admin Panel (Vishwa Guru Console)</title>
-                            <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-                            <style>
-                                :root {
-                                    /* Variables set kar rahe hain, jise Flask se dynamic kiya jaega */
-                                    --primary-color: {{ app_settings.primary_color }}; /* Dynamic value from Python */
-                                    --background-light: #f4f7f6;
-                                    --card-bg: #ffffff;
-                                    --text-dark: #333;
-                                    --curve-radius: 18px; /* No Sharp Edge */
-                                }
-                                body {
-                                    font-family: 'Poppins', sans-serif;
-                                    background-color: var(--background-light);
-                                    padding: 30px 20px;
-                                    margin: 0;
-                                }
-                                .container {
-                                    max-width: 650px; /* Mobile width se thoda zyada */
-                                    margin: 0 auto;
-                                    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-                                    border-radius: var(--curve-radius);
-                                    overflow: hidden;
-                                }
-                                .header {
-                                    background: linear-gradient(135deg, var(--primary-color), #4CAF50); /* Gradient Header */
-                                    color: white;
-                                    padding: 25px 30px;
-                                    text-align: center;
-                                    font-size: 1.4rem;
-                                    font-weight: 600;
-                                    margin-bottom: 20px;
-                                }
-                                .content {
-                                    padding: 20px 30px 40px 30px;
-                                    background-color: var(--card-bg);
-                                }
-                                h3 {
-                                    color: var(--text-dark);
-                                    font-weight: 600;
-                                    margin-top: 0;
-                                    border-bottom: 1px solid #eee;
-                                    padding-bottom: 10px;
-                                    margin-bottom: 20px;
-                                }
-                                .settings-card {
-                                    background-color: #f9f9f9;
-                                    padding: 20px;
-                                    border-radius: var(--curve-radius);
-                                    margin-bottom: 25px;
-                                    border: 1px solid #eee;
-                                }
-                                label {
-                                    display: block;
-                                    font-weight: 500;
-                                    margin-bottom: 6px;
-                                    color: #555;
-                                    font-size: 0.95rem;
-                                }
-                                input[type="text"], textarea {
-                                    width: 100%;
-                                    padding: 10px;
-                                    border: 1px solid #ddd;
-                                    border-radius: 10px; /* Curved Edges */
-                                    box-sizing: border-box;
-                                    margin-top: 5px;
-                                    font-family: 'Poppins', sans-serif;
-                                }
-                                input[type="color"] {
-                                    height: 40px;
-                                    width: 80px;
-                                    border-radius: 8px;
-                                    padding: 2px;
-                                    border: none;
-                                    cursor: pointer;
-                                    vertical-align: middle;
-                                }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VishwaGuru Console | Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: {{ app_settings.primary_color }};
+            --background-dark: #121212;
+            --sidebar-bg: #1e1e1e;
+            --card-bg: #2d2d2d;
+            --text-light: #f0f0f0;
+            --text-secondary: #aaaaaa;
+            --curve-radius: 12px;
+            --border-color: #3e3e3e;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-dark);
+            margin: 0;
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+            font-size: 14px;
+        }
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            padding: 30px 0 20px 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+        .logo {
+            padding: 0 20px;
+            margin-bottom: 40px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .nav-link {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: background-color 0.2s, color 0.2s;
+            border-left: 4px solid transparent;
+        }
+        .nav-link.active, .nav-link:hover {
+            background-color: #2a2a2a;
+            color: var(--text-light);
+            border-left-color: var(--primary-color);
+        }
+        .nav-link.active {
+            font-weight: 600;
+        }
+        /* --- Main Content Area --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+        }
+        .header {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--text-light);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .settings-card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--curve-radius);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+        .settings-card h3 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background-color: #1e1e1e;
+            color: var(--text-light);
+            border-radius: 8px;
+            box-sizing: border-box;
+            margin-top: 5px;
+            resize: vertical;
+        }
+        input[type="color"] {
+            height: 40px;
+            width: 80px;
+            border-radius: 8px;
+            padding: 2px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            vertical-align: middle;
+            background-color: var(--card-bg);
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        /* --- Toggle Switch --- */
+        .switch { position: relative; display: inline-block; width: 45px; height: 25px; vertical-align: middle;}
+        .switch input {opacity: 0; width: 0; height: 0;}
+        .slider {
+          position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #3e3e3e; transition: .4s; border-radius: 25px;
+        }
+        .slider:before {
+          position: absolute; content: ""; height: 17px; width: 17px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary-color); }
+        input:checked + .slider:before { transform: translateX(20px); }
+        
+        /* --- Save Button --- */
+        .save-button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: var(--sidebar-bg);
+            padding: 15px 0;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 40px;
+            transition: background-color 0.3s;
+        }
+        .save-button:hover {
+            background-color: #4CAF50; /* Slightly darker green/Primary color */
+        }
 
-                                /* Toggle Switch (for Ads) - Sleek Look */
-                                .switch {
-                                  position: relative;
-                                  display: inline-block;
-                                  width: 50px;
-                                  height: 25px;
-                                }
-                                .switch input {opacity: 0; width: 0; height: 0;}
-                                .slider {
-                                  position: absolute;
-                                  cursor: pointer;
-                                  top: 0;
-                                  left: 0;
-                                  right: 0;
-                                  bottom: 0;
-                                  background-color: #ccc;
-                                  transition: .4s;
-                                  border-radius: 25px;
-                                }
-                                .slider:before {
-                                  position: absolute;
-                                  content: "";
-                                  height: 18px;
-                                  width: 18px;
-                                  left: 4px;
-                                  bottom: 4px;
-                                  background-color: white;
-                                  transition: .4s;
-                                  border-radius: 50%;
-                                }
-                                input:checked + .slider {
-                                  background-color: var(--primary-color);
-                                }
-                                input:checked + .slider:before {
-                                  transform: translateX(25px);
-                                }
+        /* --- Tab/Section Logic (using Javascript for now, but CSS display property) --- */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">Vishwa Guru Console</div>
+        <a href="#general" class="nav-link active" data-section="general">General Settings</a>
+        <a href="#ai-config" class="nav-link" data-section="ai-config">Core AI Configuration</a>
+        <a href="#monetization" class="nav-link" data-section="monetization">Monetization</a>
+        <a href="#announcements" class="nav-link" data-section="announcements">Announcements</a>
+    </div>
 
-                                .save-button {
-                                    width: 100%;
-                                    background-color: var(--primary-color);
-                                    color: white;
-                                    padding: 14px 0;
-                                    border: none;
-                                    border-radius: 12px; /* Curved Button */
-                                    cursor: pointer;
-                                    font-size: 1rem;
-                                    font-weight: 600;
-                                    margin-top: 30px;
-                                    transition: opacity 0.3s;
-                                }
-                                .save-button:hover {
-                                    opacity: 0.9;
-                                }
-                            </style>
-                        </head>
-                        <body>
-                            <div class="container">
-                                <div class="header">QUANTRO: Vishwa Guru Admin Console</div>
-                                <div class="content">
-                                    <form method="POST">
+    <div class="main-content">
+        <div class="header">QUANTRO PVT LTD: App Management</div>
+        <form method="POST">
 
-                                        <div class="settings-card">
-                                            <h3>🎨 App UI Customization</h3>
-                                            <div>
-                                                <label for="primary_color">App Primary Color (Theme)</label>
-                                                <input type="color" id="primary_color" name="primary_color" value="{{ app_settings.primary_color }}">
-                                            </div>
-                                            <div style="margin-top: 20px;">
-                                                <label for="chat_background">Chat Background Image/Pattern URL</label>
-                                                <input type="text" id="chat_background" name="chat_background" placeholder="Enter subtle background image URL" value="{{ app_settings.chat_background_image }}">
-                                            </div>
-                                        </div>
+            <div id="general" class="tab-content active">
+                <div class="settings-card">
+                    <h3>🎨 App UI Customization</h3>
+                    <div class="form-group">
+                        <label for="primary_color">App Primary Color (Theme)</label>
+                        <input type="color" id="primary_color" name="primary_color" value="{{ app_settings.primary_color }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="chat_background">Chat Background Image/Pattern URL</label>
+                        <input type="text" id="chat_background" name="chat_background" placeholder="Enter subtle background image URL" value="{{ app_settings.chat_background_image }}">
+                    </div>
+                </div>
+            </div>
 
-                                        <div class="settings-card">
-                                            <h3>💰 Monetization & Ads Management</h3>
-                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                                                <label for="ads_enabled" style="margin-bottom: 0;">Enable Ads in App?</label>
-                                                <label class="switch">
-                                                    <input type="checkbox" id="ads_enabled" name="ads_enabled" {% if app_settings.ads_enabled %}checked{% endif %}>
-                                                    <span class="slider"></span>
-                                                </label>
-                                            </div>
+            <div id="ai-config" class="tab-content">
+                 <div class="settings-card">
+                    <h3>🤖 Core AI Model Configuration</h3>
+                    <div class="form-group">
+                        <label for="ai_system_prompt">AI System Prompt / Personality (Vishwa Guru Role)</label>
+                        <textarea id="ai_system_prompt" name="ai_system_prompt" rows="8" placeholder="Define the AI's core purpose, tone, and constraints here. Example: 'You are Vishwa Guru, a friendly AI co-founder...'">{{ app_settings.ai_system_prompt }}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="ai_model_name">Gemini Model to Use</label>
+                        <input type="text" id="ai_model_name" name="ai_model_name" value="{{ app_settings.ai_model_name }}" placeholder="e.g., gemini-2.5-flash">
+                    </div>
+                </div>
+            </div>
+            
+            <div id="monetization" class="tab-content">
+                <div class="settings-card">
+                    <h3>💰 Monetization & Ads Management</h3>
+                    <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                        <label for="ads_enabled" style="margin-bottom: 0;">Enable Ads in App?</label>
+                        <label class="switch">
+                            <input type="checkbox" id="ads_enabled" name="ads_enabled" {% if app_settings.ads_enabled %}checked{% endif %}>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label for="ad_code">Ad Network HTML/JS Code (AdMob/Adsense)</label>
+                        <textarea id="ad_code" name="ad_code" rows="5" placeholder="Paste your Ad Network script or code here.">{{ app_settings.ad_code }}</textarea>
+                    </div>
+                </div>
+            </div>
 
-                                            <label for="ad_code" style="margin-top: 15px;">Ad Network HTML/JS Code (AdMob/Adsense)</label>
-                                            <textarea id="ad_code" name="ad_code" rows="4" placeholder="Paste your Ad Network script or code here."></textarea>
-                                        </div>
+             <div id="announcements" class="tab-content">
+                 <div class="settings-card">
+                    <h3>📢 App-Wide Notifications</h3>
+                    <div class="form-group">
+                        <label for="notification_text">Send New Announcement to All Users</label>
+                        <textarea id="notification_text" name="notification_text" rows="3" placeholder="Example: New AI Strategy Live!">{{ app_settings.notification_text }}</textarea>
+                    </div>
+                </div>
+            </div>
 
-                                        <div class="settings-card">
-                                            <h3>📢 App-Wide Notifications</h3>
-                                            <label for="notification_text">Send New Announcement to All Users</label>
-                                            <textarea id="notification_text" name="notification_text" rows="2" placeholder="Example: New AI Strategy Live!"></textarea>
-                                        </div>
+            <button type="submit" class="save-button">Save & Deploy All Configuration</button>
+        </form>
+    </div>
 
-                                        <button type="submit" class="save-button">Save & Deploy Changes (Vishva Guru Configuration)</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </body>
-                        </html>
-                        
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            function showTab(sectionId) {
+                // Hide all tab contents
+                tabContents.forEach(content => content.classList.remove('active'));
+                // Deactivate all links
+                navLinks.forEach(link => link.classList.remove('active'));
+                
+                // Show the selected tab
+                const activeContent = document.getElementById(sectionId);
+                if (activeContent) {
+                    activeContent.classList.add('active');
+                }
+                
+                // Activate the corresponding link
+                const activeLink = document.querySelector(`.nav-link[data-section="${sectionId}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('active');
+                }
+            }
+            
+            // Initial load check from hash or default to 'general'
+            const initialHash = window.location.hash ? window.location.hash.substring(1) : 'general';
+            showTab(initialHash);
+            
+            // Add click listeners to links
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('data-section');
+                    showTab(sectionId);
+                    // Update URL hash without reload
+                    history.pushState(null, null, '#' + sectionId);
+                });
+            });
+            
+            // Handle back/forward navigation
+            window.addEventListener('popstate', function() {
+                const hash = window.location.hash ? window.location.hash.substring(1) : 'general';
+                showTab(hash);
+            });
+        });
+    </script>
+</body>
+</html>
