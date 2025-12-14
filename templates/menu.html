@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu | Quantro AI</title>
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        .menu-content {
+            padding-top: 5px; /* Adjust top padding */
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper" style="height: 100vh; background-color: var(--background-light);">
+        
+        <div class="chat-header">
+            <span class="material-icons menu-icon" onclick="window.location.href='/app'">close</span>
+            <span class="header-title" style="color: var(--text-dark);">Settings</span>
+            <span></span> </div>
+
+        <div class="menu-content">
+            
+            <div class="profile-card">
+                <img 
+                    src="{{ user.profile_pic if user and user.profile_pic else app_settings.default_profile_pic }}" 
+                    alt="Profile Picture" 
+                    class="profile-picture"
+                >
+                <div class="profile-info">
+                    <h3>{{ user.name if user else 'Guest User' }}</h3>
+                    <p>{{ user.email if user else 'quantro@guest.com' }}</p>
+                    <p style="font-size: 0.8rem; color: var(--text-dark); margin-top: 5px;">{{ user.business_name if user else 'Business Not Set' }}</p>
+                </div>
+            </div>
+
+            <a href="#" class="upgrade-card" onclick="alert('Upgrade features coming soon!')">
+                <span style="font-size: 1.5rem; margin-right: 15px;">⭐</span>
+                <div style="flex-grow: 1;">
+                    <h4 style="color: white; margin-bottom: 3px;">Upgrade to PRO</h4>
+                    <p style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.8);">Unlock more power: more features. (Coming Soon)</p>
+                </div>
+                <span class="material-icons" style="color: white;">chevron_right</span>
+            </a>
+
+            <div class="menu-group">
+                <h5 style="color: var(--text-secondary); font-weight: 600; margin: 20px 0 5px 0; padding-left: 10px; font-size: 0.9rem;">GENERAL</h5>
+                
+                <a href="/onboarding" class="menu-item-clean">
+                    <div class="menu-item-left">
+                        <span class="material-icons icon-bg-blue">business</span>
+                        <span>Update Business Details</span>
+                    </div>
+                    <span class="material-icons">chevron_right</span>
+                </a>
+
+                <a href="/page/history" class="menu-item-clean">
+                    <div class="menu-item-left">
+                        <span class="material-icons icon-bg-green">history</span>
+                        <span>Chat History</span>
+                    </div>
+                    <span class="material-icons">chevron_right</span>
+                </a>
+                
+                <a href="#" class="menu-item-clean" onclick="alert('Notifications setup required.')">
+                    <div class="menu-item-left">
+                        <span class="material-icons icon-bg-purple">notifications</span>
+                        <span>Notifications</span>
+                    </div>
+                    <span class="material-icons">chevron_right</span>
+                </a>
+            </div>
+
+            <div class="menu-group">
+                <h5 style="color: var(--text-secondary); font-weight: 600; margin: 20px 0 5px 0; padding-left: 10px; font-size: 0.9rem;">LEGAL & ACCOUNT</h5>
+                
+                <a href="/page/terms" class="menu-item-clean">
+                    <div class="menu-item-left">
+                        <span class="material-icons icon-bg-grey">description</span>
+                        <span>Terms of Service</span>
+                    </div>
+                    <span class="material-icons">chevron_right</span>
+                </a>
+                
+                 <a href="/page/privacy" class="menu-item-clean">
+                    <div class="menu-item-left">
+                        <span class="material-icons icon-bg-grey">lock</span>
+                        <span>Privacy Policy</span>
+                    </div>
+                    <span class="material-icons">chevron_right</span>
+                </a>
+                
+                <a href="/logout" class="menu-item-clean">
+                    <div class="menu-item-left">
+                        <span class="material-icons icon-bg-red">logout</span>
+                        <span style="color: var(--primary-color);">Logout</span>
+                    </div>
+                    <span class="material-icons">chevron_right</span>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

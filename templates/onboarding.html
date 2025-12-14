@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onboarding | Quantro AI</title>
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        .onboarding-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: var(--background-light);
+            padding: 50px 30px 30px 30px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="onboarding-container">
+        <div class="header-content" style="flex-grow: 0; margin-bottom: 20px;">
+            <img src="{{ url_for('static', filename='RVLOGO.png') }}" alt="Quantro Logo" class="app-logo" style="width: 100px; margin-bottom: 10px;">
+            <h1>Tell Me About Your Mission</h1>
+            <p>Vishwa Guru needs this information for precise strategic guidance.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('save_onboarding') }}" class="onboarding-form">
+            
+            <label for="name">Your Name</label>
+            <input type="text" id="name" name="name" value="{{ user.name if user else '' }}" required>
+            
+            <label for="business_name">Your Business/Project Name</label>
+            <input type="text" id="business_name" name="business_name" value="{{ user.business_name if user else '' }}" placeholder="e.g., Quantro Pvt Ltd / Coding Project X" required>
+            
+            <label for="user_type">What is your primary role?</label>
+            <select id="user_type" name="user_type" required>
+                <option value="">-- Select --</option>
+                <option value="Full-Time Founder" {% if user and user.user_type == 'Full-Time Founder' %}selected{% endif %}>Full-Time Founder</option>
+                <option value="Student/Learner" {% if user and user.user_type == 'Student/Learner' %}selected{% endif %}>Student/Learner</option>
+                <option value="Freelancer/Consultant" {% if user and user.user_type == 'Freelancer/Consultant' %}selected{% endif %}>Freelancer/Consultant</option>
+                <option value="Hobbyist" {% if user and user.user_type == 'Hobbyist' %}selected{% endif %}>Hobbyist</option>
+            </select>
+            
+            <label for="business_aim">Your Primary Business Aim/Goal</label>
+            <textarea id="business_aim" name="business_aim" rows="4" placeholder="e.g., To achieve 100 paid users in 3 months, or To master Python for data science." required>{{ user.business_aim if user else '' }}</textarea>
+            
+            <button type="submit" class="onboarding-submit-btn">Start Chatting with Vishwa Guru</button>
+        </form>
+    </div>
+</body>
+</html>

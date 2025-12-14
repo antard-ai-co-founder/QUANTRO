@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vishwa Guru: Your AI Co-founder</title>
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+         /* Smooth transitions for a sleek feel */
+        .app-wrapper {
+            transition: all 0.3s ease-in-out;
+        }
+        .message {
+            opacity: 0;
+            animation: slideIn 0.3s ease-out forwards;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <div class="chat-header">
+            <img src="{{ url_for('static', filename='RVLOGO.png') }}" alt="Quantro Logo" style="height: 25px;">
+            
+            <img 
+                src="{{ user.profile_pic if user and user.profile_pic else app_settings.default_profile_pic }}" 
+                alt="Profile Picture" 
+                class="profile-pic-small" 
+                onclick="window.location.href='/menu'"
+            >
+        </div>
+
+        <div class="chat-messages" id="chat_messages">
+            <div class="message ai-message">
+                Hello, **{{ user.name if user else 'Quantro User' }}**. I am Vishwa Guru. Your focus is **{{ user.business_name if user else 'Not Set' }}** (Type: **{{ user.user_type if user else 'Not Set' }}**). How can I assist you in achieving your aim: "{{ user.business_aim if user else 'N/A' }}" today?
+                <span class="message-timestamp">Loaded</span>
+            </div>
+            
+            {% for chat in chat_history %}
+                <div class="message {{ chat.role }}-message" style="animation-delay: {{ loop.index * 0.05 }}s;">
+                    {{ chat.message }}
+                    <span class="message-timestamp">Loaded</span>
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="typing-indicator" id="typing_indicator">
+            Vishwa Guru is thinking...
+        </div>
+
+        <div class="chat-input-area">
+             <button id="share_button" class="material-icons">share</button>
+            <input type="text" id="user_input" placeholder="Ask your strategic question here..." autofocus>
+            <button id="send_button" class="material-icons">send</button>
+        </div>
+
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chat_messages');
+        const userInput = document.getElementById('user_input');
+        const sendButton = document.getElementById('send_button');
+        const typingIndicator = document.getElementById('typing_indicator');
+        const shareButton = document.getElementById('share_button');
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        // Markdown to HTML conversion
+        function appendMessage(sender, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(sender + '-message');
+            
+            let formattedText = text;
+            formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            formattedText = formattedText.replace(/\* (.*?)/g, '<li>$1</li>');
+            formattedText = formattedText.replace(/`(.*?)`/g, '<code>$1</code>');
+            
+            // Basic handling for lists
+            if (formattedText.includes('<li>')) {
+                formattedText = formattedText.replace('</ul>', '');
+                if (!formattedText.startsWith('<ul>')) {
+                    formattedText = '<ul>' + formattedText;
+                }
+                formattedText = formattedText + '</ul>';
+                formattedText = formattedText.replace('<ul><ul>', '<ul>').replace('</ul></ul>', '</ul>');
+            }
+            
+            let innerContent;
+            if (formattedText.startsWith('<ul>') && formattedText.endsWith('</ul>')) {
+                 innerContent = formattedText;
+            } else {
+                 innerContent = '<p>' + formattedText + '</p>';
+            }
+            
+            messageDiv.innerHTML = innerContent + '<span class="message-timestamp">' + formatTime(new Date()) + '</span>';
+
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (message === '') return;
+
+            appendMessage('user', message);
+            userInput.value = '';
+            sendButton.disabled = true;
+            
+            typingIndicator.style.display = 'flex';
+            scrollToBottom();
+
+            try {
+                const response = await fetch('/chat_api', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Server returned an error: ' + response.statusText);
+                }
+
+                const data = await response.json();
+                appendMessage('ai', data.response);
+
+            } catch (error) {
+                console.error('Chat API Error:', error);
+                appendMessage('ai', "I apologize, but I encountered a server error. Please check the backend console/API key.");
+            } finally {
+                typingIndicator.style.display = 'none';
+                sendButton.disabled = false;
+                scrollToBottom();
+            }
+        }
+        
+        // Share Functionality (Working)
+        shareButton.addEventListener('click', () => {
+             if (navigator.share) {
+                navigator.share({
+                    title: 'Check out Quantro AI - Vishwa Guru!',
+                    text: 'My AI Co-founder is transforming my business strategy. Join me!',
+                    url: window.location.href,
+                }).then(() => {
+                    console.log('Successful share');
+                }).catch((error) => {
+                    alert('Sharing failed: ' + error.message);
+                });
+            } else {
+                alert('Web Share API is not supported in your browser. You can copy the URL.');
+            }
+        });
+
+
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !sendButton.disabled) {
+                sendMessage();
+            }
+        });
+
+        // Initial scroll
+        scrollToBottom();
+    </script>
+</body>
+</html>
