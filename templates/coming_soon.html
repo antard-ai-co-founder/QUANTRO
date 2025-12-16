@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coming Soon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-screen">
+        <div class="header">
+            <a href="{{ url_for('work_space') }}" style="color: var(--text-dark);"><i class="fas fa-arrow-left"></i></a>
+            <div class="header-title" style="margin-left: 15px;">Feature Update</div>
+            <div></div>
+        </div>
+
+        <div class="chat-container" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+            <div style="background: #f0fdf4; padding: 40px; border-radius: 50%; margin-bottom: 30px;">
+                <i class="fas fa-cogs" style="font-size: 60px; color: var(--primary);"></i>
+            </div>
+            <h2 style="font-size: 26px; font-weight: 800; color: var(--text-dark); margin-bottom: 10px;">Exciting New Features!</h2>
+            <p style="color: var(--text-gray); font-size: 16px; max-width: 80%;">
+                This feature is currently under development. Stay tuned for the next major Quantro AI update!
+            </p>
+            <a href="{{ url_for('work_space') }}" style="text-decoration: none;">
+                <button class="btn-full" style="width: 200px; margin-top: 40px;">Back to Work Space</button>
+            </a>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="{{ url_for('chat') }}" class="nav-item"><i class="fas fa-comment-dots"></i>Chat</a>
+            <a href="{{ url_for('work_space') }}" class="nav-item active"><i class="fas fa-th-large"></i>Work Space</a>
+            <a href="{{ url_for('history') }}" class="nav-item"><i class="fas fa-history"></i>History</a>
+            <a href="{{ url_for('account') }}" class="nav-item"><i class="fas fa-user"></i>Account</a>
+        </div>
+    </div>
+</body>
+</html>

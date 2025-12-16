@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUANTRO - Document Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="top-header">
+            <a href="{{ url_for('menu') }}" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <div class="page-title">AI Document Generator</div>
+            <div class="menu-icon" style="opacity:0;"></div> 
+        </div>
+
+        <div class="content-area">
+            {% if error %}<div class="alert-error">{{ error }}</div>{% endif %}
+            
+            {% if success_message %}
+                <div class="alert-success">{{ success_message }}</div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('generate_doc') }}" style="margin-bottom: 30px;">
+                <div class="form-group">
+                    <label for="doc_type" style="font-size: 0.9rem; margin-bottom: 5px; display: block;">Document Type:</label>
+                    <select name="doc_type" id="doc_type" class="input-field" required>
+                        <option value="Business Plan">Business Plan</option>
+                        <option value="Marketing Strategy">Marketing Strategy</option>
+                        <option value="Legal Contract Draft">Legal Contract Draft</option>
+                        <option value="Product Requirement Doc (PRD)">Product Requirement Doc (PRD)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="doc_prompt" style="font-size: 0.9rem; margin-bottom: 5px; display: block;">Key details (Prompt):</label>
+                    <textarea name="doc_prompt" id="doc_prompt" class="input-field" rows="5" placeholder="e.g., A plan for a mobile app that uses AI to track fitness goals, targeting young professionals in India." required></textarea>
+                </div>
+                <button type="submit" class="btn-primary"><i class="fas fa-file-alt"></i> Generate Document</button>
+            </form>
+
+            {% if success_message or document_content %}
+                <h3 style="margin-bottom: 15px; font-weight: 600;">Generated Document (Placeholder):</h3>
+                <div style="padding: 30px 15px; border: 1px dashed var(--color-primary); border-radius: 10px; background-color: var(--color-background);">
+                    <i class="fas fa-file-contract" style="font-size: 2rem; color: var(--color-text-medium);"></i>
+                    <h4 style="margin-top: 10px; font-weight: 500;">Document Generator Ready</h4>
+                    <p style="font-size: 0.9rem; color: var(--color-text-medium);">Actual document content will be formatted and shown here after full API integration.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="nav-bottom">
+            <a href="{{ url_for('chat') }}"><i class="fas fa-home"></i></a>
+            <a href="{{ url_for('menu') }}" class="active"><i class="fas fa-search"></i></a>
+            <a href="{{ url_for('history') }}"><i class="fas fa-bell"></i></a>
+            <a href="{{ url_for('menu') }}"><i class="fas fa-user"></i></a>
+        </div>
+    </div>
+</body>
+</html>
+

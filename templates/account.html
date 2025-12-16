@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .profile-header {
+            display: flex; flex-direction: column; align-items: center; padding: 20px 0;
+            border-bottom: 1px solid var(--border); margin-bottom: 20px;
+        }
+        .profile-pic {
+            width: 100px; height: 100px; background: #F5F5F5; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; margin-bottom: 15px; 
+            border: 3px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .profile-pic i { font-size: 40px; color: #ccc; }
+        .profile-name { font-size: 22px; font-weight: 800; }
+        .profile-email { color: var(--text-gray); font-size: 14px; }
+        .feature-card {
+            background: var(--primary); padding: 20px; border-radius: 20px; margin-bottom: 20px; 
+            color: white; display: flex; justify-content: space-between; align-items: center; 
+            box-shadow: 0 5px 15px rgba(6, 193, 103, 0.3);
+        }
+        .feature-card-title { font-weight: 800; font-size: 18px; }
+        .feature-card-desc { font-size: 12px; opacity: 0.8; }
+        .feature-tag { 
+            background: white; color: var(--primary); padding: 8px 15px; border-radius: 12px; 
+            font-weight: 700; font-size: 12px;
+        }
+        .list-item { 
+            background: white; padding: 18px; border-radius: 18px; margin-bottom: 10px; 
+            display: flex; justify-content: space-between; align-items: center; 
+            border: 1px solid #f5f5f5; text-decoration: none; color: inherit; transition: background 0.2s;
+        }
+        .list-item:hover { background: #f9f9f9; }
+        .list-item span { font-weight: 600; }
+        .list-item i.icon { margin-right: 15px; font-size: 18px; width: 20px; }
+    </style>
+</head>
+<body>
+    <div class="app-screen">
+        <div class="header">
+            <div class="header-title">Account</div>
+            <a href="{{ url_for('menu') }}" style="color: var(--text-dark);"><i class="fas fa-cog" style="font-size: 20px;"></i></a>
+        </div>
+
+        <div class="chat-container" style="padding-top: 0;">
+            <div class="profile-header">
+                <div class="profile-pic">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h2 class="profile-name">{{ user.name }}</h2>
+                <p class="profile-email">{{ user.email }}</p>
+            </div>
+
+            <div style="padding: 0 10px;">
+                <div class="feature-card">
+                    <div>
+                        <div class="feature-card-title">Free Plan</div>
+                        <div class="feature-card-desc">Upgrade for more features</div>
+                    </div>
+                    <div class="feature-tag">PRO</div>
+                </div>
+
+                <a href="{{ url_for('coming_soon') }}" class="list-item">
+                    <span><i class="fas fa-chart-line icon" style="color: #335EF7;"></i> Usage & Analytics</span>
+                    <i class="fas fa-chevron-right" style="color: #eee;"></i>
+                </a>
+                
+                <a href="{{ url_for('coming_soon') }}" class="list-item">
+                    <span><i class="fas fa-shield-alt icon" style="color: #FF981F;"></i> Security</span>
+                    <i class="fas fa-chevron-right" style="color: #eee;"></i>
+                </a>
+
+                <a href="{{ url_for('coming_soon') }}" class="list-item">
+                    <span><i class="fas fa-lock icon" style="color: #7C4DFF;"></i> Change Password</span>
+                    <i class="fas fa-chevron-right" style="color: #eee;"></i>
+                </a>
+                
+                <a href="{{ url_for('menu') }}" class="list-item">
+                    <span><i class="fas fa-sign-out-alt icon" style="color: #FF4D4D;"></i> More Settings & Logout</span>
+                    <i class="fas fa-chevron-right" style="color: #eee;"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="{{ url_for('chat') }}" class="nav-item"><i class="fas fa-comment-dots"></i>Chat</a>
+            <a href="{{ url_for('work_space') }}" class="nav-item"><i class="fas fa-th-large"></i>Work Space</a>
+            <a href="{{ url_for('history') }}" class="nav-item"><i class="fas fa-history"></i>History</a>
+            <a href="{{ url_for('account') }}" class="nav-item active"><i class="fas fa-user"></i>Account</a>
+        </div>
+    </div>
+</body>
+</html>

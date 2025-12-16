@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Space</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 10px; }
+        .card { 
+            display: block; background: white; border-radius: 20px; padding: 15px; 
+            text-decoration: none; color: inherit; border: 1px solid #f0f0f0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03); transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-2px); }
+        .card-icon { 
+            width: 40px; height: 40px; border-radius: 12px; display: flex; 
+            align-items: center; justify-content: center; margin-bottom: 10px; 
+            font-size: 18px; color: white;
+        }
+        .bg-green { background: var(--primary); }
+        .bg-blue { background: #335EF7; }
+        .bg-orange { background: #FF981F; }
+        .bg-purple { background: #7C4DFF; }
+        .bg-red { background: #FF4D4D; }
+        .card-title { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+        .card-desc { font-size: 11px; color: var(--text-gray); }
+    </style>
+</head>
+<body>
+    <div class="app-screen">
+        <div class="header">
+            <div class="header-title">Work Space</div>
+        </div>
+
+        <div class="chat-container">
+            <div class="grid-container">
+                <a href="{{ url_for('chat') }}" class="card">
+                    <div class="card-icon bg-green"><i class="fas fa-pen-nib"></i></div>
+                    <div class="card-title">Writing</div>
+                    <div class="card-desc">Articles, blogs & stories.</div>
+                </a>
+                
+                <a href="{{ url_for('chat') }}" class="card">
+                    <div class="card-icon bg-blue"><i class="fas fa-lightbulb"></i></div>
+                    <div class="card-title">Creative</div>
+                    <div class="card-desc">Lyrics, poems & ideas.</div>
+                </a>
+
+                <a href="{{ url_for('chat') }}" class="card">
+                    <div class="card-icon bg-orange"><i class="fas fa-briefcase"></i></div>
+                    <div class="card-title">Business</div>
+                    <div class="card-desc">Emails, ads & strategy.</div>
+                </a>
+
+                <a href="{{ url_for('chat') }}" class="card">
+                    <div class="card-icon bg-purple"><i class="fas fa-hashtag"></i></div>
+                    <div class="card-title">Social Media</div>
+                    <div class="card-desc">Captions & viral posts.</div>
+                </a>
+
+                <a href="{{ url_for('chat') }}" class="card">
+                    <div class="card-icon bg-red"><i class="fas fa-code"></i></div>
+                    <div class="card-title">Developer</div>
+                    <div class="card-desc">Code, debug & explain.</div>
+                </a>
+                
+                 <a href="{{ url_for('coming_soon') }}" class="card">
+                    <div class="card-icon" style="background: #20c997;"><i class="fas fa-magic"></i></div>
+                    <div class="card-title">New Tools</div>
+                    <div class="card-desc">Latest features.</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="{{ url_for('chat') }}" class="nav-item"><i class="fas fa-comment-dots"></i>Chat</a>
+            <a href="{{ url_for('work_space') }}" class="nav-item active"><i class="fas fa-th-large"></i>Work Space</a>
+            <a href="{{ url_for('history') }}" class="nav-item"><i class="fas fa-history"></i>History</a>
+            <a href="{{ url_for('account') }}" class="nav-item"><i class="fas fa-user"></i>Account</a>
+        </div>
+    </div>
+</body>
+</html>

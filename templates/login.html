@@ -3,46 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to Quantro AI</title>
-    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <style>
-        @keyframes fadeInScale {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        .auth-container {
-            animation: fadeInScale 0.5s ease-out;
-        }
-        .robot-image {
-            transition: transform 0.3s ease-in-out;
-        }
-        .robot-image:hover {
-            transform: translateY(-5px) scale(1.02);
-        }
-    </style>
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <div class="auth-container">
-        <div class="header-content">
-            <img src="{{ url_for('static', filename='RVLOGO.png') }}" alt="Quantro Logo" class="app-logo">
-
-            <h1>Vishwa Guru is Ready!</h1>
-            <p>Your AI Co-founder is ready to craft business strategies for you.</p>
+    <div class="app-screen">
+        <div class="auth-container">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <i class="fas fa-robot" style="font-size: 60px; color: var(--primary);"></i>
+            </div>
+            <h1 class="auth-title">Welcome Back</h1>
             
+            {% if error %}
+            <div style="background: #ffebee; color: #d32f2f; padding: 10px; border-radius: 10px; text-align: center; margin-bottom: 15px; font-size: 14px;">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+                <div class="input-group">
+                    <input type="email" name="email" class="input-modern" placeholder="Email" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" name="password" class="input-modern" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-full">Log In</button>
+            </form>
             
-            <img src="https://i.imgur.com/G34g9Qf.png" alt="AI Robot" class="robot-image"> 
-
-        </div>
-
-        <div class="login-footer">
-            <a href="/auth/google" class="google-login-button">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png" alt="Google logo" class="google-icon">
-                Continue with Google
-            </a>
-            <a href="#" class="start-button" style="margin-top: 10px; background-color: #3C3C43; font-weight: 400; font-size: 0.95rem;">
-                Explore Features (Quantro)
-            </a>
+            <p style="text-align: center; margin-top: 25px; color: #9E9E9E; font-size: 14px;">
+                New to Quantro? <a href="{{ url_for('register') }}" style="color: var(--primary); font-weight: 700; text-decoration: none;">Sign up</a>
+            </p>
         </div>
     </div>
 </body>

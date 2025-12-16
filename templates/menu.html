@@ -3,106 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Menu | Quantro AI</title>
-    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <title>Settings & Menu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .menu-content {
-            padding-top: 5px; /* Adjust top padding */
+        .menu-list-group { margin-bottom: 25px; }
+        .menu-list-group h3 { font-size: 16px; color: var(--text-gray); font-weight: 600; margin-bottom: 10px; padding: 0 10px; }
+        .menu-item { 
+            display: flex; align-items: center; justify-content: space-between; 
+            padding: 15px 10px; background: white; border-radius: 12px; margin-bottom: 8px;
+            text-decoration: none; color: inherit; transition: background 0.2s;
         }
+        .menu-item:hover { background: #f0fdf4; }
+        .menu-item i { margin-right: 15px; font-size: 18px; width: 20px; }
+        .menu-item span { font-weight: 600; }
+        .user-card { 
+            background: #f0fdf4; padding: 20px; border-radius: 20px; margin-bottom: 30px; 
+            display: flex; align-items: center;
+        }
+        .user-card-info { flex: 1; }
+        .user-card-info h2 { font-size: 18px; font-weight: 800; }
+        .user-card-info p { font-size: 14px; color: var(--text-gray); }
+        .user-card i.fa-user-circle { font-size: 45px; color: var(--primary); margin-right: 15px; }
     </style>
 </head>
 <body>
-    <div class="app-wrapper" style="height: 100vh; background-color: var(--background-light);">
-        
-        <div class="chat-header">
-            <span class="material-icons menu-icon" onclick="window.location.href='/app'">close</span>
-            <span class="header-title" style="color: var(--text-dark);">Settings</span>
-            <span></span> </div>
-
-        <div class="menu-content">
-            
-            <div class="profile-card">
-                <img 
-                    src="{{ user.profile_pic if user and user.profile_pic else app_settings.default_profile_pic }}" 
-                    alt="Profile Picture" 
-                    class="profile-picture"
-                >
-                <div class="profile-info">
-                    <h3>{{ user.name if user else 'Guest User' }}</h3>
-                    <p>{{ user.email if user else 'quantro@guest.com' }}</p>
-                    <p style="font-size: 0.8rem; color: var(--text-dark); margin-top: 5px;">{{ user.business_name if user else 'Business Not Set' }}</p>
-                </div>
-            </div>
-
-            <a href="#" class="upgrade-card" onclick="alert('Upgrade features coming soon!')">
-                <span style="font-size: 1.5rem; margin-right: 15px;">⭐</span>
-                <div style="flex-grow: 1;">
-                    <h4 style="color: white; margin-bottom: 3px;">Upgrade to PRO</h4>
-                    <p style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.8);">Unlock more power: more features. (Coming Soon)</p>
-                </div>
-                <span class="material-icons" style="color: white;">chevron_right</span>
-            </a>
-
-            <div class="menu-group">
-                <h5 style="color: var(--text-secondary); font-weight: 600; margin: 20px 0 5px 0; padding-left: 10px; font-size: 0.9rem;">GENERAL</h5>
-                
-                <a href="/onboarding" class="menu-item-clean">
-                    <div class="menu-item-left">
-                        <span class="material-icons icon-bg-blue">business</span>
-                        <span>Update Business Details</span>
-                    </div>
-                    <span class="material-icons">chevron_right</span>
-                </a>
-
-                <a href="/page/history" class="menu-item-clean">
-                    <div class="menu-item-left">
-                        <span class="material-icons icon-bg-green">history</span>
-                        <span>Chat History</span>
-                    </div>
-                    <span class="material-icons">chevron_right</span>
-                </a>
-                
-                <a href="#" class="menu-item-clean" onclick="alert('Notifications setup required.')">
-                    <div class="menu-item-left">
-                        <span class="material-icons icon-bg-purple">notifications</span>
-                        <span>Notifications</span>
-                    </div>
-                    <span class="material-icons">chevron_right</span>
-                </a>
-            </div>
-
-            <div class="menu-group">
-                <h5 style="color: var(--text-secondary); font-weight: 600; margin: 20px 0 5px 0; padding-left: 10px; font-size: 0.9rem;">LEGAL & ACCOUNT</h5>
-                
-                <a href="/page/terms" class="menu-item-clean">
-                    <div class="menu-item-left">
-                        <span class="material-icons icon-bg-grey">description</span>
-                        <span>Terms of Service</span>
-                    </div>
-                    <span class="material-icons">chevron_right</span>
-                </a>
-                
-                 <a href="/page/privacy" class="menu-item-clean">
-                    <div class="menu-item-left">
-                        <span class="material-icons icon-bg-grey">lock</span>
-                        <span>Privacy Policy</span>
-                    </div>
-                    <span class="material-icons">chevron_right</span>
-                </a>
-                
-                <a href="/logout" class="menu-item-clean">
-                    <div class="menu-item-left">
-                        <span class="material-icons icon-bg-red">logout</span>
-                        <span style="color: var(--primary-color);">Logout</span>
-                    </div>
-                    <span class="material-icons">chevron_right</span>
-                </a>
-            </div>
-
+    <div class="app-screen">
+        <div class="header">
+            <a href="{{ url_for('account') }}" style="color: var(--text-dark);"><i class="fas fa-arrow-left"></i></a>
+            <div class="header-title" style="margin-left: 15px;">Settings & Menu</div>
+            <div></div>
         </div>
 
-    </div>
+        <div class="chat-container">
+            <div class="user-card">
+                <i class="fas fa-user-circle"></i>
+                <div class="user-card-info">
+                    <h2>{{ user.name }}</h2>
+                    <p>{{ user.email }}</p>
+                </div>
+            </div>
 
+            <div class="menu-list-group">
+                <h3>AI Assistants</h3>
+                <a href="{{ url_for('coming_soon') }}" class="menu-item"><i class="fas fa-file-alt" style="color: #335EF7;"></i><span>AI Document Generator</span><i class="fas fa-chevron-right" style="color: #eee;"></i></a>
+                <a href="{{ url_for('coming_soon') }}" class="menu-item"><i class="fas fa-image" style="color: #FF981F;"></i><span>AI Image Creator</span><i class="fas fa-chevron-right" style="color: #eee;"></i></a>
+            </div>
+
+            <div class="menu-list-group">
+                <h3>General & Account</h3>
+                <a href="{{ url_for('coming_soon') }}" class="menu-item"><i class="fas fa-briefcase" style="color: #06C167;"></i><span>My Portfolio</span><i class="fas fa-chevron-right" style="color: #eee;"></i></a>
+                <a href="{{ url_for('coming_soon') }}" class="menu-item"><i class="fas fa-credit-card" style="color: #7C4DFF;"></i><span>Payment Settings (Razorpay)</span><i class="fas fa-chevron-right" style="color: #eee;"></i></a>
+            </div>
+            
+             <div class="menu-list-group">
+                <h3>Legal & Support</h3>
+                <a href="{{ url_for('privacy') }}" class="menu-item"><i class="fas fa-shield-alt" style="color: #6c757d;"></i><span>Privacy Policy</span><i class="fas fa-chevron-right" style="color: #eee;"></i></a>
+                <a href="{{ url_for('terms') }}" class="menu-item"><i class="fas fa-file-contract" style="color: #6c757d;"></i><span>Terms & Conditions</span><i class="fas fa-chevron-right" style="color: #eee;"></i></a>
+                <a href="{{ url_for('coming_soon') }}" class="menu-item"><i class="fas fa-question-circle" style="color: #6c757d;"></i><span>Help Center</span><i class="fas fa-chevron-right" style="color: #eee;"></i></a>
+                <a href="{{ url_for('coming_soon') }}" class="menu-item"><i class="fas fa-info-circle" style="color: #6c757d;"></i><span>About Quantro</span><i class="fas fa-chevron-right" style="color: #eee;"></i></a>
+            </div>
+            
+            <a href="{{ url_for('logout') }}" style="text-decoration: none;">
+                <button class="btn-full" style="background: #FF4D4D; box-shadow: none;">Log Out</button>
+            </a>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="{{ url_for('chat') }}" class="nav-item"><i class="fas fa-comment-dots"></i>Chat</a>
+            <a href="{{ url_for('work_space') }}" class="nav-item"><i class="fas fa-th-large"></i>Work Space</a>
+            <a href="{{ url_for('history') }}" class="nav-item"><i class="fas fa-history"></i>History</a>
+            <a href="{{ url_for('account') }}" class="nav-item active"><i class="fas fa-user"></i>Account</a>
+        </div>
+    </div>
 </body>
 </html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .splash-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+        .splash-logo {
+            font-size: 60px;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        .splash-title {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+        }
+        .splash-subtitle {
+            font-size: 18px;
+            color: var(--text-gray);
+            margin-bottom: 50px;
+        }
+        .btn-primary {
+            display: inline-block;
+            padding: 15px 40px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 15px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(6, 193, 103, 0.4);
+            transition: background-color 0.2s;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-screen">
+        <div class="splash-container">
+            <div class="splash-logo">🤖</div>
+            <h1 class="splash-title">Quantro AI</h1>
+            <p class="splash-subtitle">Your personal AI co-founder and smart assistant.</p>
+            
+            <a href="{{ url_for('login') }}" class="btn-primary">GET STARTED</a>
+        </div>
+    </div>
+</body>
+</html>

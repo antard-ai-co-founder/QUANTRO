@@ -1,396 +1,313 @@
-# main.py - QUANTRO AI CO-FOUNDER (FINAL WORKING CODE with Database Fix)
-from flask import Flask, render_template, request, redirect, url_for, jsonify, session
 import os
-
-# Fix for OAuth in development - allows OAuth over HTTP
-os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
-
-import json 
-import sqlite3
-import uuid 
-import time 
-from requests_oauthlib import OAuth2Session 
-import requests
-
+import time
+import uuid
+import json
+from flask import Flask, render_template, request, redirect, url_for, session, abort
 from google import genai
+from google.genai import types
 from google.genai.errors import APIError
+from google.genai.types import Content, Part, GenerateContentConfig
 
-# --- 1. CONFIGURATION AND SECRETS ---
-SETTINGS_FILE = 'quantro_settings.json'
-DB_FILE = 'quantro.db'
-
-# Google OAuth Setup - Fetched from Replit Secrets
-GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", None)
-GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", None)
-GOOGLE_DISCOVERY_URL = "https://accounts.google.com/.well-known/openid-configuration"
-# **CRITICAL FIX: YOUR EXACT REDIRECT URI SET HERE**
-# NOTE: This MUST MATCH the URL in your Google Cloud Console
-REDIRECT_URI = "https://832431c3-6411-44e9-bf0a-ae9200191de5-00-2p3opjx16n7zg.sisko.replit.dev/auth/google/callback" 
-
-# Default settings
-app_settings = {
-    "app_title": "QUANTRO AI - Vishwa Guru",
-    "primary_color": "#FF6B6B", 
-    "ai_model_name": "gemini-2.5-flash",
-    "ai_system_prompt": "You are Vishwa Guru, the Chief AI Co-founder for QUANTRO PVT LTD. Your tone must be strategic, supportive, and highly personalized based on the user's profile and their explicitly stated business aim. Focus only on actionable business strategy and operational excellence.",
-    "quantro_logo_path": "static/RVLOGO.png", 
-    "default_profile_pic": "https://i.imgur.com/8N4N5E7.png" 
-}
-
-def load_settings():
-    global app_settings
-    try:
-        with open(SETTINGS_FILE, 'r') as f:
-            loaded_settings = json.load(f)
-            app_settings.update(loaded_settings)
-    except FileNotFoundError:
-        pass 
-
-def get_google_auth_info():
-    """Fetches Google's OAuth configuration dynamically."""
-    if not hasattr(get_google_auth_info, '_config'):
-        try:
-            response = requests.get(GOOGLE_DISCOVERY_URL)
-            response.raise_for_status()
-            get_google_auth_info._config = response.json()
-        except requests.exceptions.RequestException as e:
-            print(f"Error fetching Google Discovery Document: {e}")
-            return None
-    return get_google_auth_info._config
-
-# --- 2. DATABASE SETUP ---
-def get_db_connection():
-    conn = sqlite3.connect(DB_FILE)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-def init_db():
-    conn = get_db_connection()
-    conn.execute('''
-        CREATE TABLE IF NOT EXISTS users (
-            id TEXT PRIMARY KEY,
-            name TEXT NOT NULL,
-            email TEXT UNIQUE NOT NULL,
-            business_name TEXT,
-            user_type TEXT, 
-            business_aim TEXT, 
-            profile_pic TEXT, 
-            last_login TEXT
-        );
-    ''')
-    conn.execute('''
-        CREATE TABLE IF NOT EXISTS chats (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id TEXT NOT NULL,
-            role TEXT NOT NULL,
-            message TEXT NOT NULL,
-            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users (id)
-        );
-    ''')
-    conn.commit()
-    conn.close()
-
-def get_user_by_id(user_id):
-    conn = get_db_connection()
-    try:
-        user = conn.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
-    except sqlite3.OperationalError:
-        cursor = conn.cursor()
-        # Add profile_pic column if it doesn't exist (DB migration safety)
-        if 'profile_pic' not in [col[1] for col in cursor.execute('PRAGMA table_info(users)')]:
-             conn.execute('ALTER TABLE users ADD COLUMN profile_pic TEXT')
-             conn.commit()
-        user = conn.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
-
-    conn.close()
-    return user
-
-def get_chat_history(user_id):
-    conn = get_db_connection()
-    history = conn.execute(
-        'SELECT role, message FROM chats WHERE user_id = ? ORDER BY timestamp DESC LIMIT 20', (user_id,)
-    ).fetchall()
-    conn.close()
-    return history[::-1] 
-
-def save_message(user_id, role, message):
-    conn = get_db_connection()
-    conn.execute('INSERT INTO chats (user_id, role, message) VALUES (?, ?, ?)', (user_id, role, message))
-    conn.commit()
-    conn.close()
-
-
-# --- 3. FLASK APP & GEMINI CLIENT INIT ---
+# --- Configuration and Initialization ---
 app = Flask(__name__)
-app.secret_key = os.environ.get('FLASK_SECRET_KEY', str(uuid.uuid4())) 
+# IMPORTANT: Set a secure SECRET_KEY in your environment variables for production
+app.secret_key = os.environ.get('SECRET_KEY', 'your_secure_default_key_for_session')
 
-# Initialize Gemini Client
+# Database Mockup (Replaces a real DB like MongoDB/SQL)
+DB_FILE = 'quantro_db.json'
+
+def load_db():
+    if not os.path.exists(DB_FILE):
+        return {"users": {}, "conversations": {}}
+    try:
+        with open(DB_FILE, 'r') as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        print("Warning: quantro_db.json is corrupted or empty. Starting with fresh DB.")
+        return {"users": {}, "conversations": {}}
+
+def save_db(data):
+    with open(DB_FILE, 'w') as f:
+        json.dump(data, f, indent=4)
+
+db = load_db()
+
+# --- Gemini API Client Setup ---
 try:
+    # Initialize the client. Removed models.get() check to prevent SDK version conflicts.
     client = genai.Client()
-    print("Gemini Client Initialized.")
+    print("Gemini client initialized successfully.")
 except Exception as e:
-    print(f"Error initializing Gemini Client: {e}")
+    print(f"Error initializing GoogleGenAI client: {e}")
+    client = None
 
+# PROFESSIONAL SYSTEM INSTRUCTION
+SYSTEM_INSTRUCTION = (
+    "You are Quantro AI, a highly professional, polite, and efficient AI assistant built by krishna createss. "
+    "Your responses must be structured, clear, and focused. "
+    "***Crucially, always use proper Markdown formatting (headings, bullet points, numbered lists, bolding) to present information professionally and clearly.*** "
+    "If the user asks a question, provide a direct and comprehensive answer. "
+    "Maintain a consistent, helpful, and formal tone suitable for a professional application."
+)
 
-def get_or_create_chat_session(user_id):
-    global client 
+# --- Database Functions ---
 
-    if 'client' not in globals() or not client: 
-        try:
-             client = genai.Client() 
-        except:
-             return None 
+def db_get_user_by_email(email):
+    return db['users'].get(email)
+
+def db_add_user(name, email, password):
+    if db_get_user_by_email(email):
+        return False
+    user_id = str(uuid.uuid4())
+    db['users'][email] = {'id': user_id, 'name': name, 'email': email, 'password': password}
+    save_db(db)
+    return True
+
+def db_get_conversation_list(user_id):
+    user_chats = []
+    for conv_id, messages in db['conversations'].items():
+        # Ensure the conversation has messages and belongs to the current user
+        if messages and messages[0].get('user_id') == user_id:
+            first_msg = messages[0]
+            display_time = time.strftime('%d %b, %I:%M %p', time.localtime(first_msg['timestamp']))
+            user_chats.append({
+                'conversation_id': conv_id,
+                # Use the user's first message as the chat title
+                'user_message': first_msg['user_message'][:50] + '...' if len(first_msg['user_message']) > 50 else first_msg['user_message'],
+                'time': display_time
+            })
+    # Sort by the timestamp of the first message (most recent first)
+    return sorted(user_chats, key=lambda x: db['conversations'][x['conversation_id']][0]['timestamp'], reverse=True)
+
+def get_conversation(conversation_id):
+    return db['conversations'].get(conversation_id, [])
+
+def db_add_message(conversation_id, user_message, ai_response):
+    timestamp = time.time()
+    user_id = session.get('user_id')
+    
+    if conversation_id not in db['conversations']:
+        db['conversations'][conversation_id] = []
+        
+    # Record User Message
+    db['conversations'][conversation_id].append({
+        'timestamp': timestamp,
+        'user_id': user_id,
+        'user_message': user_message,
+        'ai_response': None
+    })
+    
+    # Record AI Response
+    db['conversations'][conversation_id].append({
+        'timestamp': timestamp + 0.001,
+        'user_id': None,
+        'user_message': None,
+        'ai_response': ai_response
+    })
+
+    save_db(db)
+
+# --- AI Interaction Logic (FIXED Part.from_text) ---
+
+def generate_gemini_response(conversation_id, new_user_message):
+    global client
+    if not client:
+        ai_response = "AI Connection Error: The AI service is not initialized or the API key is invalid."
+        db_add_message(conversation_id, new_user_message, ai_response)
+        return ai_response
+
+    history = get_conversation(conversation_id)
+
+    contents = []
+    # Rebuilding history using the correct SDK syntax for Content and Part
+    for message in history:
+        if message.get('user_message'):
+            # FIX: Use types.Part.from_text(text=...) to resolve TypeError
+            contents.append(Content(role="user", parts=[types.Part.from_text(text=message['user_message'])]))
+        elif message.get('ai_response'):
+            # FIX: Use types.Part.from_text(text=...) to resolve TypeError
+            contents.append(Content(role="model", parts=[types.Part.from_text(text=message['ai_response'])]))
+            
+    # FIX: Applying the correct syntax for the new user message
+    contents.append(Content(role="user", parts=[types.Part.from_text(text=new_user_message)]))
 
     try:
-        history_db = get_chat_history(user_id)
-        user = get_user_by_id(user_id)
-
-        # System Instruction is personalized based on user's onboarding data
-        user_info = (
-            f"User Profile: Name={user['name']}, Business Name='{user['business_name']}', "
-            f"Type='{user['user_type']}'. Business Aim: '{user['business_aim']}'. "
-            f"Always tailor your advice considering these specifics, focusing on optimizing their day if they are a Student, or maximizing rapid growth if they are a Full-Time Founder."
+        config = GenerateContentConfig(
+            system_instruction=SYSTEM_INSTRUCTION,
+            temperature=0.5,
         )
 
-        system_instruction = app_settings.get('ai_system_prompt') + " " + user_info
-
-        gemini_history = [
-            {'role': row['role'], 'parts': [{'text': row['message']}]}
-            for row in history_db
-        ]
-
-        model_name = app_settings.get('ai_model_name', 'gemini-2.5-flash')
-        config = {"system_instruction": system_instruction}
-
-        chat_session = client.chats.create(
-            model=model_name,
-            history=gemini_history,
-            config=config 
+        response = client.models.generate_content(
+            model='gemini-2.5-flash',
+            contents=contents,
+            config=config,
         )
-        return chat_session
 
+        ai_response = response.text
+
+        db_add_message(conversation_id, new_user_message, ai_response)
+        
+        return ai_response
+
+    except APIError as e:
+        error_msg = f"AI Connection Error (API): Model access failed. Error: {e}"
+        db_add_message(conversation_id, new_user_message, error_msg)
+        return error_msg
     except Exception as e:
-        print(f"Failed to create Gemini chat session: {e}")
-        return None
+        error_msg = f"Gemini API Error: {e}"
+        db_add_message(conversation_id, new_user_message, error_msg)
+        return error_msg
 
+# --- Auth Check Decorator ---
 
-# --- 4. GOOGLE OAUTH ROUTES (Real Implementation) ---
+def login_required(f):
+    def wrapper(*args, **kwargs):
+        if 'logged_in' not in session:
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    wrapper.__name__ = f.__name__
+    return wrapper
 
-@app.before_request
-def check_user_status():
-    """Checks user login status before every request, redirecting if needed."""
-    # Allow access to login/auth/static files without session check
-    if request.path in ['/login', '/auth/google', '/auth/google/callback'] or request.path.startswith('/static/'):
-        return
+# --- Routes ---
 
-    if 'user_id' not in session:
-        return redirect(url_for('login'))
+@app.route('/')
+def splash():
+    if 'logged_in' in session:
+        return redirect(url_for('chat'))
+    return render_template('splash.html')
 
-    user = get_user_by_id(session['user_id'])
-
-    # Redirect to onboarding if profile is incomplete
-    if user and (not user['business_aim'] or not user['user_type']) and request.path not in ['/onboarding', '/save_onboarding']:
-        return redirect(url_for('onboarding'))
-
-@app.route('/login')
+@app.route('/login', methods=['GET', 'POST'])
 def login():
-    return render_template('login.html', app_settings=app_settings)
+    if request.method == 'POST':
+        email = request.form['email']
+        password = request.form['password']
+        user = db_get_user_by_email(email)
+        
+        if user and user['password'] == password:
+            session['logged_in'] = True
+            session['user_id'] = user['id']
+            session['user_name'] = user['name']
+            session['user_email'] = user['email']
+            return redirect(url_for('chat'))
+        else:
+            return render_template('login.html', error='Invalid email or password.')
+    
+    return render_template('login.html')
 
-@app.route('/auth/google')
-def google_auth():
-    """Step 1: Redirect user to Google for login."""
-    google_config = get_google_auth_info()
-    if not google_config or not GOOGLE_CLIENT_ID:
-        return jsonify({'error': 'Google authentication not configured. Check Secrets.'}), 500
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if request.method == 'POST':
+        # Use .get() for safety against KeyError
+        name = request.form.get('name') 
+        email = request.form.get('email')
+        password = request.form.get('password')
+        
+        if not name or not email or not password:
+             return render_template('register.html', error='All fields are required.')
+        
+        if db_add_user(name, email, password):
+            user = db_get_user_by_email(email)
+            session['logged_in'] = True
+            session['user_id'] = user['id']
+            session['user_name'] = user['name']
+            session['user_email'] = user['email']
+            return redirect(url_for('chat'))
+        else:
+            return render_template('register.html', error='User with this email already exists.')
 
-    google = OAuth2Session(GOOGLE_CLIENT_ID, scope=[
-        'openid', 'email', 'profile'
-    ], redirect_uri=REDIRECT_URI)
-
-    authorization_url, state = google.authorization_url(
-        google_config["authorization_endpoint"]
-    )
-
-    session['oauth_state'] = state
-    return redirect(authorization_url)
-
-
-@app.route('/auth/google/callback')
-def google_callback():
-    """Step 2: Handle response from Google and get user info."""
-    if 'error' in request.args:
-        return f"Login failed: {request.args['error']}", 400
-
-    if 'oauth_state' not in session or session['oauth_state'] != request.args.get('state'):
-        return "Invalid state parameter", 401
-
-    google_config = get_google_auth_info()
-    if not google_config or not GOOGLE_CLIENT_SECRET:
-        return "Google authentication secrets missing.", 500
-
-    google = OAuth2Session(GOOGLE_CLIENT_ID, state=session['oauth_state'], redirect_uri=REDIRECT_URI)
-
-    try:
-        # Fetch token
-        token = google.fetch_token(
-            google_config["token_endpoint"],
-            client_secret=GOOGLE_CLIENT_SECRET,
-            authorization_response=request.url
-        )
-
-        # Fetch user info (OpenID Connect)
-        user_info_response = google.get(google_config["userinfo_endpoint"])
-        user_info_response.raise_for_status()
-        user_info = user_info_response.json()
-
-    except requests.exceptions.RequestException as e:
-        print(f"Token or User Info Fetch Failed: {e}")
-        return "Internal Server Error: Failed to retrieve user data.", 500
-    finally:
-        session.pop('oauth_state', None) # Clear state
-
-    # User data extraction
-    user_id = user_info['sub']
-    user_email = user_info['email']
-    user_name = user_info.get('name', 'User')
-    user_pic = user_info.get('picture', app_settings['default_profile_pic'])
-
-    # DB Logic
-    conn = get_db_connection()
-
-    # Corrected SELECT statement
-    user = conn.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
-
-    if user is None:
-        # New User: Insert and redirect to onboarding
-        conn.execute('INSERT INTO users (id, name, email, profile_pic) VALUES (?, ?, ?, ?)', 
-                     (user_id, user_name, user_email, user_pic))
-        conn.commit()
-        session['user_id'] = user_id
-        conn.close()
-        return redirect(url_for('onboarding')) 
-    else:
-        # Existing User: Update name/pic/login time
-        conn.execute('UPDATE users SET name = ?, profile_pic = ?, last_login = CURRENT_TIMESTAMP WHERE id = ?', 
-                     (user_name, user_pic, user_id))
-        conn.commit()
-        session['user_id'] = user_id
-        conn.close()
-
-        # Check if onboarding is complete
-        user = get_user_by_id(user_id) 
-        if not user['business_aim'] or not user['user_type']:
-             return redirect(url_for('onboarding'))
-        return redirect(url_for('user_app')) 
+    return render_template('register.html')
 
 @app.route('/logout')
 def logout():
-    session.pop('user_id', None)
+    session.clear()
     return redirect(url_for('login'))
 
-@app.route('/onboarding')
-def onboarding():
-    user = get_user_by_id(session['user_id'])
-    return render_template('onboarding.html', app_settings=app_settings, user=user)
+@app.route('/forgot_password', methods=['GET', 'POST'])
+def forgot_password():
+    if request.method == 'POST':
+        email = request.form['email']
+        return redirect(url_for('reset_password'))
+    return render_template('forgot_password.html')
 
-@app.route('/save_onboarding', methods=['POST'])
-def save_onboarding():
+@app.route('/reset_password')
+def reset_password():
+    return render_template('reset_password.html')
+
+
+@app.route('/chat', defaults={'conv_id': None}, methods=['GET', 'POST'])
+@app.route('/chat/<conv_id>', methods=['GET', 'POST'])
+@login_required
+def chat(conv_id):
+    if conv_id is None:
+        conv_id = str(uuid.uuid4())
+        session['current_conv_id'] = conv_id
+        messages = []
+    else:
+        messages = get_conversation(conv_id)
+        session['current_conv_id'] = conv_id
+
+    current_conv_id = session.get('current_conv_id')
+    
+    if request.method == 'POST':
+        user_message = request.form['message']
+        
+        # This function generates AI response and saves both messages to DB
+        generate_gemini_response(current_conv_id, user_message)
+        
+        return redirect(url_for('chat', conv_id=current_conv_id))
+
+    return render_template('chat.html', 
+                           messages=messages, 
+                           current_conv_id=current_conv_id)
+
+@app.route('/new_chat')
+@login_required
+def new_chat():
+    if 'current_conv_id' in session:
+        session.pop('current_conv_id')
+    return redirect(url_for('chat'))
+
+@app.route('/history')
+@login_required
+def history():
     user_id = session.get('user_id')
-    user_name = request.form.get('name')
-    business_name = request.form.get('business_name')
-    user_type = request.form.get('user_type')
-    business_aim = request.form.get('business_aim')
+    chats = db_get_conversation_list(user_id) 
+    return render_template('history.html', chats=chats)
 
-    if not user_id or not user_name or not business_name or not user_type or not business_aim:
-        return redirect(url_for('onboarding'))
+@app.route('/work_space')
+@login_required
+def work_space():
+    return render_template('work_space.html') 
 
-    conn = get_db_connection()
-    conn.execute('UPDATE users SET name = ?, business_name = ?, user_type = ?, business_aim = ? WHERE id = ?', 
-                 (user_name, business_name, user_type, business_aim, user_id))
-    conn.commit()
-    conn.close()
-
-    return redirect(url_for('user_app'))
-
-
-# --- 5. APPLICATION ROUTES ---
-@app.route('/') 
-@app.route('/app')
-def user_app():
-    user_id = session.get('user_id')
-    if not user_id:
-        return redirect(url_for('login'))
-
-    user = get_user_by_id(user_id)
-    if not user or not user['business_aim'] or not user['user_type']:
-        return redirect(url_for('onboarding'))
-
-    chat_history = get_chat_history(user_id) if user else []
-
-    return render_template('user_app.html', app_settings=app_settings, user=user, chat_history=chat_history) 
+@app.route('/account')
+@login_required
+def account():
+    user = {'name': session.get('user_name'), 'email': session.get('user_email')}
+    return render_template('account.html', user=user)
 
 @app.route('/menu')
-def menu_page():
-    user_id = session.get('user_id')
-    if not user_id:
-        return redirect(url_for('login'))
+@login_required
+def menu():
+    user = {'name': session.get('user_name'), 'email': session.get('user_email')}
+    return render_template('menu.html', user=user)
 
-    user = get_user_by_id(user_id)
-    return render_template('menu.html', app_settings=app_settings, user=user)
+@app.route('/privacy')
+@login_required
+def privacy():
+    return render_template('privacy.html')
 
-@app.route('/page/<name>')
-def static_page(name):
-    if name in ['history', 'privacy', 'terms']:
-        user_id = session.get('user_id')
-        if not user_id:
-            return redirect(url_for('login'))
-        user = get_user_by_id(user_id)
-        return render_template(f'{name}.html', app_settings=app_settings, user=user)
-    return "Page Not Found", 404
+@app.route('/terms')
+@login_required
+def terms():
+    return render_template('terms.html')
 
-@app.route('/chat_api', methods=['POST'])
-def chat_api():
-    user_id = session.get('user_id')
-    if not user_id:
-        return jsonify({'error': 'Authentication required'}), 401
+@app.route('/coming_soon')
+@login_required
+def coming_soon():
+    return render_template('coming_soon.html')
 
-    # Simulate typing delay for better UX (1 second)
-    time.sleep(1) 
-
-    try:
-        data = request.get_json()
-        user_message = data.get('message')
-
-        if not user_message:
-            return jsonify({'error': 'No message provided'}), 400
-
-        chat = get_or_create_chat_session(user_id)
-        if chat is None:
-             return jsonify({'error': 'AI client initialization failed. Check API key/backend logs.'}), 503
-
-        save_message(user_id, 'user', user_message)
-        response = chat.send_message(user_message)
-        save_message(user_id, 'model', response.text)
-
-        return jsonify({'response': response.text}), 200
-
-    except APIError as e:
-        print(f"Gemini API Error: {e}")
-        return jsonify({'error': 'Gemini API Error: Please check your API key and usage limits.'}), 500
-    except Exception as e:
-        print(f"Internal Server Error in chat_api: {e}")
-        return jsonify({'error': 'An unexpected server error occurred.'}), 500
-
-
-# --- 6. Application Run Karna ---
 if __name__ == '__main__':
-    load_settings()
-    init_db() 
-
-    host = os.environ.get('HOST', '0.0.0.0')
-    port = int(os.environ.get('PORT', 5000))
-
-    print("QUANTRO Server started. Starting Flask...")
-    app.run(host=host, port=port)
+    db = load_db() 
+    # Ensure you are running with DEBUG=True only for development
+    app.run(host='0.0.0.0', port=1080, debug=True)
     

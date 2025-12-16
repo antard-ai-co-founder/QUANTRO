@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUANTRO - Image Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="top-header">
+            <a href="{{ url_for('menu') }}" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <div class="page-title">AI Image Creator</div>
+            <div class="menu-icon" style="opacity:0;"></div> 
+        </div>
+
+        <div class="content-area">
+            {% if error %}<div class="alert-error">{{ error }}</div>{% endif %}
+            
+            {% if success_message %}
+                <div class="alert-success">{{ success_message }}</div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('generate_image') }}" style="margin-bottom: 30px;">
+                <div class="form-group">
+                    <label for="image_prompt" style="font-size: 0.9rem; margin-bottom: 5px; display: block;">Describe the image you want:</label>
+                    <textarea name="image_prompt" id="image_prompt" class="input-field" rows="4" placeholder="e.g., A minimalist logo design for a tech startup in pale green colors" required></textarea>
+                </div>
+                <button type="submit" class="btn-primary"><i class="fas fa-magic"></i> Generate Image</button>
+            </form>
+
+            {% if success_message or image_url %}
+                <h3 style="margin-bottom: 15px; font-weight: 600;">Generated Result (Placeholder):</h3>
+                <div style="text-align: center; padding: 30px 10px; border: 2px dashed var(--color-primary); border-radius: 15px; background-color: var(--color-background);">
+                    <i class="fas fa-eye-slash" style="font-size: 2rem; color: var(--color-text-medium);"></i>
+                    <h4 style="margin-top: 10px; font-weight: 500;">Image Generation Engine Ready</h4>
+                    <p style="font-size: 0.9rem; color: var(--color-text-medium);">Actual Image results will appear here once the full API is integrated.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="nav-bottom">
+            <a href="{{ url_for('chat') }}"><i class="fas fa-home"></i></a>
+            <a href="{{ url_for('menu') }}" class="active"><i class="fas fa-search"></i></a>
+            <a href="{{ url_for('history') }}"><i class="fas fa-bell"></i></a>
+            <a href="{{ url_for('menu') }}"><i class="fas fa-user"></i></a>
+        </div>
+    </div>
+</body>
+</html>

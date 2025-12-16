@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-screen">
+        <div class="auth-container">
+            <h1 class="auth-title">Create Your Account</h1>
+            
+            {% if error %}
+                <p style="color: #FF4D4D; text-align: center; margin-bottom: 15px;">{{ error }}</p>
+            {% endif %}
+
+            <form action="{{ url_for('register') }}" method="POST">
+                
+                <div class="input-group">
+                    <input type="text" name="name" class="input-modern" placeholder="Full Name" required>
+                </div>
+                
+                <div class="input-group">
+                    <input type="email" name="email" class="input-modern" placeholder="Email Address" required>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" name="password" class="input-modern" placeholder="Password" required>
+                </div>
+                
+                <button type="submit" class="btn-full" style="margin-top: 20px;">Sign Up</button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 25px; color: var(--text-gray); font-size: 14px;">
+                Already have an account? 
+                <a href="{{ url_for('login') }}" style="color: var(--primary); font-weight: 700; text-decoration: none;">Login</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

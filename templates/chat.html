@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantro - Chat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/showdown/2.1.0/showdown.min.js"></script>
+
+    <style>
+        /* CSS to ensure layout is correct and input is clickable */
+        .app-screen { display: flex; flex-direction: column; height: 100vh; padding-bottom: 0 !important; }
+        
+        .message-area { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 20px; 
+            padding-top: 80px; 
+            padding-bottom: 140px; 
+        }
+        
+        .message { margin-bottom: 15px; max-width: 85%; padding: 10px 15px; border-radius: 18px; line-height: 1.4; word-wrap: break-word; }
+        .user-message { background: var(--primary); color: white; margin-left: auto; border-bottom-right-radius: 5px; }
+        .ai-message { background: #f0fdf4; color: var(--text-dark); margin-right: auto; border-bottom-left-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .ai-header { display: flex; align-items: center; margin-bottom: 10px; font-weight: 600; color: var(--primary); font-size: 14px;}
+        .ai-header i { margin-right: 5px; }
+        
+        /* FIX: Input Area fixed position and Z-index */
+        .input-area { 
+            display: flex; padding: 10px 20px; background: white; border-top: 1px solid #eee;
+            align-items: center; position: fixed; bottom: 60px; width: 100%; 
+            max-width: 450px; z-index: 100;
+        }
+        
+        .input-area input { 
+            flex: 1; padding: 15px 20px; border-radius: 25px; border: 1px solid #ddd; 
+            font-size: 16px; margin-right: 10px; z-index: 101; 
+        }
+        
+        .input-area button { z-index: 101; background: var(--primary); color: white; width: 45px; height: 45px; border-radius: 50%; border: none; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(6, 193, 103, 0.4); }
+        
+        /* Ensure Bottom Nav is fixed and below input */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 450px; height: 60px; z-index: 200; }
+
+        /* Styling for Markdown elements rendered inside .ai-message */
+        .ai-message p { margin-bottom: 8px; }
+        .ai-message ul, .ai-message ol { margin: 10px 0 10px 20px; padding: 0; }
+        .ai-message li { margin-bottom: 5px; line-height: 1.5; }
+        .ai-message h3 { font-size: 16px; margin-top: 10px; margin-bottom: 5px; font-weight: 700; color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="app-screen">
+        <div class="header" style="position: fixed; top: 0; width: 100%; max-width: 450px; z-index: 150; background: white;">
+            <a href="{{ url_for('history') }}" style="color: var(--text-dark);"><i class="fas fa-arrow-left"></i></a>
+            <div class="header-title" style="margin-left: 15px;">Quantro AI</div>
+            <a href="{{ url_for('new_chat') }}" style="color: var(--primary); font-size: 22px;">+</a>
+        </div>
+
+        <div class="message-area" id="messageArea">
+            {% if messages %}
+                {% for message in messages %}
+                    {% if message.user_message %}
+                        <div class="message user-message">{{ message.user_message }}</div>
+                    {% endif %}
+                    {% if message.ai_response %}
+                        <div class="message ai-message">
+                            <div class="ai-header"><i class="fas fa-robot"></i> Quantro</div>
+                            <div class="markdown-content" data-markdown="{{ message.ai_response | e }}"></div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <div class="empty-state" style="text-align: center; margin-top: 100px;">
+                    <i class="fas fa-comment-dots" style="font-size: 50px; color: #ddd; margin-bottom: 15px;"></i>
+                    <h3 style="color: var(--text-dark);">How can I help you today?</h3>
+                    <p class="sub-text">Start a new conversation with Quantro AI.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <form class="input-area" method="POST" action="{{ url_for('chat', conv_id=current_conv_id) }}">
+            <input type="text" name="message" placeholder="Ask Quantro anything..." required>
+            <button type="submit"><i class="fas fa-paper-plane"></i></button>
+        </form>
+
+        <div class="bottom-nav">
+            <a href="{{ url_for('chat') }}" class="nav-item active"><i class="fas fa-comment-dots"></i>Chat</a>
+            <a href="{{ url_for('work_space') }}" class="nav-item"><i class="fas fa-th-large"></i>Work Space</a>
+            <a href="{{ url_for('history') }}" class="nav-item"><i class="fas fa-history"></i>History</a>
+            <a href="{{ url_for('account') }}" class="nav-item"><i class="fas fa-user"></i>Account</a>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Showdown converter
+        var converter = new showdown.Converter();
+        
+        // Function to render Markdown
+        function renderMarkdown() {
+            var elements = document.querySelectorAll('.markdown-content');
+            elements.forEach(function(el) {
+                var markdownText = el.getAttribute('data-markdown');
+                if (markdownText) {
+                    var html = converter.makeHtml(markdownText);
+                    el.innerHTML = html;
+                }
+            });
+        }
+
+        // Function to scroll to the bottom of the chat
+        function scrollToBottom() {
+            var messageArea = document.getElementById('messageArea');
+            if (messageArea) {
+                messageArea.scrollTop = messageArea.scrollHeight;
+            }
+        }
+
+        // Run functions after the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMarkdown();
+            scrollToBottom();
+        });
+    </script>
+</body>
+</html>

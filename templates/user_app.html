@@ -3,179 +3,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vishwa Guru: Your AI Co-founder</title>
-    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <title>Chat | {{ app_settings['app_title'] }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-         /* Smooth transitions for a sleek feel */
-        .app-wrapper {
-            transition: all 0.3s ease-in-out;
-        }
-        .message {
-            opacity: 0;
-            animation: slideIn 0.3s ease-out forwards;
-        }
-        @keyframes slideIn {
-            from { transform: translateY(10px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
+        :root { --primary-color: {{ app_settings['primary_color'] }}; }
     </style>
 </head>
 <body>
-    <div class="app-wrapper">
-        <div class="chat-header">
-            <img src="{{ url_for('static', filename='RVLOGO.png') }}" alt="Quantro Logo" style="height: 25px;">
-            
-            <img 
-                src="{{ user.profile_pic if user and user.profile_pic else app_settings.default_profile_pic }}" 
-                alt="Profile Picture" 
-                class="profile-pic-small" 
-                onclick="window.location.href='/menu'"
-            >
-        </div>
-
-        <div class="chat-messages" id="chat_messages">
-            <div class="message ai-message">
-                Hello, **{{ user.name if user else 'Quantro User' }}**. I am Vishwa Guru. Your focus is **{{ user.business_name if user else 'Not Set' }}** (Type: **{{ user.user_type if user else 'Not Set' }}**). How can I assist you in achieving your aim: "{{ user.business_aim if user else 'N/A' }}" today?
-                <span class="message-timestamp">Loaded</span>
+    <div class="app-viewport">
+        
+        <div id="intro-screen" class="intro-screen">
+            <div style="font-size: 80px; color: var(--primary-color); margin-bottom: 20px; opacity: 0.9;">
+                <i class="fas fa-brain"></i>
             </div>
             
-            {% for chat in chat_history %}
-                <div class="message {{ chat.role }}-message" style="animation-delay: {{ loop.index * 0.05 }}s;">
-                    {{ chat.message }}
-                    <span class="message-timestamp">Loaded</span>
+            <h1 id="welcome-text">Welcome Founder of</h1>
+            <h2 id="company-name">{{ user.business_name or 'YOUR VISION' | upper }}</h2>
+            
+            <p style="color: var(--accent-color);">
+                Initializing Vishwa Guru for Strategic Review...
+            </p>
+
+            <footer>Powered by QUANTRO AI</footer>
+        </div>
+        
+        <div id="chat-interface" class="chat-container" style="display: none;">
+            
+            <div class="chat-header">
+                <span>Vishwa Guru: AI Co-Founder</span>
+                <a href="{{ url_for('menu_page') }}" aria-label="Menu">
+                    <img class="profile-pic-small" src="{{ user.profile_pic }}" alt="Profile">
+                </a>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                
+                {% set user_type_display = user.user_type | replace('-', ' ') | title or 'General User' %}
+                {% set aim_display = user.business_aim or 'Seeking general strategic advice' %}
+                
+                <div class="message-bubble model-message">
+                    Hello, **{{ user.name | upper }}**. I am Vishwa Guru. Your focus is **{{ user_type_display }}** (Aim: *{{ aim_display }}*). How can I assist you in achieving your strategic aim today?
+                    <br><em style="opacity: 0.8; font-size: 0.9em;">I am tailored to your profile. Ask your question now.</em>
                 </div>
-            {% endfor %}
+                
+                {% for message in chat_history %}
+                <div class="message-bubble {{ 'user-message' if message.role == 'user' else 'model-message' }}">
+                    {{ message.message }}
+                </div>
+                {% endfor %}
 
+                <div id="loading-indicator" style="display: none; align-self: flex-start; color: var(--accent-color); font-style: italic; font-size: 0.9em; margin-bottom: 10px;">Vishwa Guru is typing...</div>
+            </div>
+            
+            <div class="chat-input">
+                <input type="text" id="user-input" placeholder="Ask your strategic question here...">
+                <button id="send-btn" class="btn-primary" aria-label="Send">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
         </div>
 
-        <div class="typing-indicator" id="typing_indicator">
-            Vishwa Guru is thinking...
+        <div class="footer-menu">
+            <a href="{{ url_for('user_app') }}" class="active">
+                <i class="fas fa-comments"></i>
+                <span>Chat</span>
+            </a>
+            <a href="{{ url_for('menu_page') }}">
+                <i class="fas fa-bars"></i>
+                <span>Menu</span>
+            </a>
+            <a href="#" onclick="alert('Notification/Reminder Feature Coming Soon!')"> 
+                <i class="fas fa-bell"></i>
+                <span>Reminders</span>
+            </a>
         </div>
-
-        <div class="chat-input-area">
-             <button id="share_button" class="material-icons">share</button>
-            <input type="text" id="user_input" placeholder="Ask your strategic question here..." autofocus>
-            <button id="send_button" class="material-icons">send</button>
-        </div>
-
     </div>
 
     <script>
-        const chatMessages = document.getElementById('chat_messages');
-        const userInput = document.getElementById('user_input');
-        const sendButton = document.getElementById('send_button');
-        const typingIndicator = document.getElementById('typing_indicator');
-        const shareButton = document.getElementById('share_button');
+        document.addEventListener('DOMContentLoaded', () => {
+            const introScreen = document.getElementById('intro-screen');
+            const chatInterface = document.getElementById('chat-interface');
+            const chatMessages = document.getElementById('chat-messages');
+            const userInput = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const loadingIndicator = document.getElementById('loading-indicator');
 
-        function scrollToBottom() {
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
+            // --- 1. INTRO SCREEN ANIMATION ---
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+                chatInterface.style.display = 'flex';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                userInput.focus();
+            }, 1800); 
 
-        function formatTime(date) {
-            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-        }
-        
-        // Markdown to HTML conversion
-        function appendMessage(sender, text) {
-            const messageDiv = document.createElement('div');
-            messageDiv.classList.add('message');
-            messageDiv.classList.add(sender + '-message');
-            
-            let formattedText = text;
-            formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            formattedText = formattedText.replace(/\* (.*?)/g, '<li>$1</li>');
-            formattedText = formattedText.replace(/`(.*?)`/g, '<code>$1</code>');
-            
-            // Basic handling for lists
-            if (formattedText.includes('<li>')) {
-                formattedText = formattedText.replace('</ul>', '');
-                if (!formattedText.startsWith('<ul>')) {
-                    formattedText = '<ul>' + formattedText;
+            // --- 2. CHAT LOGIC ---
+            function createMessageBubble(content, role) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('message-bubble', role === 'user' ? 'user-message' : 'model-message');
+                bubble.innerHTML = content;
+                chatMessages.appendChild(bubble);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            async function sendMessage() {
+                const message = userInput.value.trim();
+                if (message === "") return;
+
+                createMessageBubble(message, 'user');
+                userInput.value = '';
+                
+                loadingIndicator.style.display = 'block';
+                sendBtn.disabled = true;
+                userInput.disabled = true;
+                
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                try {
+                    const response = await fetch('/chat_api', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ message: message })
+                    });
+
+                    const data = await response.json();
+                    
+                    const modelResponse = data.response || data.error || "Sorry, I couldn't get a response. Check API key/backend logs.";
+                    createMessageBubble(modelResponse, 'model');
+
+                } catch (error) {
+                    console.error('Fetch error:', error);
+                    createMessageBubble("An error occurred while connecting to the AI.", 'model');
+                } finally {
+                    loadingIndicator.style.display = 'none';
+                    sendBtn.disabled = false;
+                    userInput.disabled = false;
+                    userInput.focus();
                 }
-                formattedText = formattedText + '</ul>';
-                formattedText = formattedText.replace('<ul><ul>', '<ul>').replace('</ul></ul>', '</ul>');
             }
-            
-            let innerContent;
-            if (formattedText.startsWith('<ul>') && formattedText.endsWith('</ul>')) {
-                 innerContent = formattedText;
-            } else {
-                 innerContent = '<p>' + formattedText + '</p>';
-            }
-            
-            messageDiv.innerHTML = innerContent + '<span class="message-timestamp">' + formatTime(new Date()) + '</span>';
 
-            chatMessages.appendChild(messageDiv);
-            scrollToBottom();
-        }
-
-
-        async function sendMessage() {
-            const message = userInput.value.trim();
-            if (message === '') return;
-
-            appendMessage('user', message);
-            userInput.value = '';
-            sendButton.disabled = true;
-            
-            typingIndicator.style.display = 'flex';
-            scrollToBottom();
-
-            try {
-                const response = await fetch('/chat_api', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ message: message })
-                });
-
-                if (!response.ok) {
-                    throw new Error('Server returned an error: ' + response.statusText);
+            sendBtn.addEventListener('click', sendMessage);
+            userInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' && !sendBtn.disabled) {
+                    sendMessage();
                 }
-
-                const data = await response.json();
-                appendMessage('ai', data.response);
-
-            } catch (error) {
-                console.error('Chat API Error:', error);
-                appendMessage('ai', "I apologize, but I encountered a server error. Please check the backend console/API key.");
-            } finally {
-                typingIndicator.style.display = 'none';
-                sendButton.disabled = false;
-                scrollToBottom();
-            }
-        }
-        
-        // Share Functionality (Working)
-        shareButton.addEventListener('click', () => {
-             if (navigator.share) {
-                navigator.share({
-                    title: 'Check out Quantro AI - Vishwa Guru!',
-                    text: 'My AI Co-founder is transforming my business strategy. Join me!',
-                    url: window.location.href,
-                }).then(() => {
-                    console.log('Successful share');
-                }).catch((error) => {
-                    alert('Sharing failed: ' + error.message);
-                });
-            } else {
-                alert('Web Share API is not supported in your browser. You can copy the URL.');
-            }
+            });
         });
-
-
-        // Event listeners
-        sendButton.addEventListener('click', sendMessage);
-        userInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter' && !sendButton.disabled) {
-                sendMessage();
-            }
-        });
-
-        // Initial scroll
-        scrollToBottom();
     </script>
 </body>
 </html>
